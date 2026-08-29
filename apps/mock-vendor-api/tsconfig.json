@@ -1,4 +1,10 @@
 {
   "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // See apps/bff/tsconfig.json. This app currently gets Node types
+    // transitively via @types/express, but relying on that is accidental —
+    // declare the dependency instead.
+    "types": ["node"]
+  },
   "include": ["src", "tests"]
 }

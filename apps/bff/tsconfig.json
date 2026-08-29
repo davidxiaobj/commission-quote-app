@@ -1,4 +1,12 @@
 {
   "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // Declared explicitly rather than left to @types auto-discovery: this app
+    // uses Node globals (fetch, AbortController, setTimeout) without importing
+    // any `node:` module, so nothing would otherwise drag the types in.
+    // Scoped here, not in tsconfig.base.json — packages/shared is also consumed
+    // by the browser and must not silently gain Node globals.
+    "types": ["node"]
+  },
   "include": ["src", "tests"]
 }
