@@ -1,7 +1,12 @@
 packages:
   - "apps/*"
   - "packages/*"
-# esbuild ships a prebuilt platform binary via its install script; vitest
-# needs it. Explicitly allowed rather than silently ignored.
+
+# Dependencies whose install scripts are allowed to run. Declared explicitly
+# so a new one cannot quietly start executing code at install time.
 allowBuilds:
+  # Prebuilt platform binaries, needed by vitest and eslint-config-next.
   esbuild: true
+  unrs-resolver: true
+  # Next's image optimiser. This app renders no images, so it stays off.
+  sharp: false
