@@ -46,6 +46,8 @@ cp apps/mock-vendor-api/.env.example  apps/mock-vendor-api/.env
 cp apps/web/.env.example              apps/web/.env.local
 ```
 
+can click "Generate Quote" continously to generate working/loading/failure scenarios
+
 The two backend `.env` files must carry the **same** `VENDOR_API_KEY` — it is
 the shared secret the BFF presents and the Mock Vendor verifies. The defaults
 already match, so the copies above work as-is.
