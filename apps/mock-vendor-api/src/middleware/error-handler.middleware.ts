@@ -1,4 +1,5 @@
 import type { ErrorRequestHandler } from "express";
+import type { VendorErrorResponse } from "@commission-quote-app/shared";
 
 /**
  * See the BFF's equivalent: `express.json()` throws on a malformed body
@@ -10,10 +11,12 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
     err instanceof SyntaxError && "body" in err && (err as { status?: number }).status === 400;
 
   if (isMalformedBody) {
-    res.status(400).json({ message: "Request body is not valid JSON" });
+    const body: VendorErrorResponse = { message: "Request body is not valid JSON" };
+    res.status(400).json(body);
     return;
   }
 
   console.error("[UnexpectedError]", err);
-  res.status(500).json({ message: "Internal error" });
+  const body: VendorErrorResponse = { message: "Internal error" };
+  res.status(500).json(body);
 };

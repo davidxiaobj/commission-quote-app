@@ -15,7 +15,7 @@ function main() {
     apiKey: env.VENDOR_API_KEY,
     failureSimulator: {
       errorProbability: 0.15,
-      delayProbability: 0.05,
+      delayProbability: 0.10,
       delayMs: 8000,
     },
   });

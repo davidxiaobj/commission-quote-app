@@ -30,10 +30,11 @@ describe("Page", () => {
     expect(screen.getByText("$5,625.00")).toBeInTheDocument();
   });
 
-  it("renders an error banner with a retry button on a server error", async () => {
+  it("renders an error banner with a retry button on a retryable failure", async () => {
     vi.spyOn(apiClient, "requestQuote").mockResolvedValue({
       outcome: "server_error",
       message: "Unable to reach the vendor right now",
+      retryable: true,
     });
     const user = userEvent.setup();
 
@@ -42,5 +43,38 @@ describe("Page", () => {
 
     expect(await screen.findByText("Unable to reach the vendor right now")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /retry/i })).toBeInTheDocument();
+  });
+
+  it("offers no retry when the failure would reproduce itself", async () => {
+    // An INTERNAL_ERROR is our own fault; a Retry button would promise the
+    // user something the system cannot deliver.
+    vi.spyOn(apiClient, "requestQuote").mockResolvedValue({
+      outcome: "server_error",
+      message: "Something went wrong on our side",
+      retryable: false,
+    });
+    const user = userEvent.setup();
+
+    render(<Page />);
+    await fillAndSubmit(user);
+
+    expect(await screen.findByText("Something went wrong on our side")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /retry/i })).not.toBeInTheDocument();
+  });
+
+  it("routes server-side field errors onto the form input", async () => {
+    vi.spyOn(apiClient, "requestQuote").mockResolvedValue({
+      outcome: "validation_error",
+      message: "Invalid request payload",
+      fields: { loanAmount: "Loan amount must be positive" },
+    });
+    const user = userEvent.setup();
+
+    render(<Page />);
+    await fillAndSubmit(user);
+
+    expect(await screen.findByText("Loan amount must be positive")).toBeInTheDocument();
+    // Inline on the field, not duplicated in a banner beneath the form.
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 });

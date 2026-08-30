@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calculateCommission } from "../../src/services/quote-calculator.service";
+import { calculateCommission } from "../../../src/services/quote-calculator.service";
 
 // 36 months sits in the neutral (x1) band, so these isolate the risk band.
 const NEUTRAL_TERM = 36;

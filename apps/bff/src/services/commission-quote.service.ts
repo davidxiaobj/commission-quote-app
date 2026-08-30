@@ -1,15 +1,14 @@
+import { CommissionQuoteRequestSchema } from "@commission-quote-app/shared";
 import {
-  CommissionQuoteRequestSchema,
-  type CommissionQuoteResponse,
-} from "@commission-quote-app/shared";
-import { requestCommissionQuote, type VendorClientConfig } from "../clients/vendor.client";
+  requestCommissionQuote,
+  type VendorCallResult,
+  type VendorClientConfig,
+} from "../clients/vendor.client";
 
+/** Whatever the vendor call produced, plus the one failure this layer owns. */
 export type QuoteServiceResult =
-  | { status: "ok"; quote: CommissionQuoteResponse }
-  | { status: "invalid_request"; fields: Record<string, string> }
-  | { status: "vendor_rejected_credentials" }
-  | { status: "vendor_unavailable" }
-  | { status: "vendor_timeout" };
+  | VendorCallResult
+  | { status: "invalid_request"; fields: Record<string, string> };
 
 export interface CommissionQuoteServiceConfig {
   vendorClientConfig: VendorClientConfig;
@@ -17,11 +16,12 @@ export interface CommissionQuoteServiceConfig {
 }
 
 /**
- * Speaks the domain's language, not HTTP's: mapping these outcomes onto status
- * codes is the controller's job. Note that vendor_rejected_credentials and
- * vendor_unavailable are kept apart here even though the controller collapses
- * both into a 502 — the distinction matters for logging and for anyone
- * reasoning about whether *we* are broken or the vendor is.
+ * Validates, then delegates. Everything speaks the domain's language, not
+ * HTTP's — mapping these onto status codes is the controller's job. The
+ * failure modes stay apart because they answer different questions:
+ * vendor_rejected_credentials and vendor_rejected_request mean *we* are broken
+ * and a retry cannot help; vendor_unavailable and vendor_timeout mean the
+ * vendor is having a bad moment and a retry is reasonable.
  */
 export async function generateCommissionQuote(
   rawRequest: unknown,
@@ -43,16 +43,5 @@ export async function generateCommissionQuote(
   }
 
   const requestQuote = config.requestVendorQuote ?? requestCommissionQuote;
-  const result = await requestQuote(parseResult.data, config.vendorClientConfig);
-
-  switch (result.outcome) {
-    case "success":
-      return { status: "ok", quote: result.data };
-    case "auth_error":
-      return { status: "vendor_rejected_credentials" };
-    case "vendor_error":
-      return { status: "vendor_unavailable" };
-    case "timeout":
-      return { status: "vendor_timeout" };
-  }
+  return requestQuote(parseResult.data, config.vendorClientConfig);
 }

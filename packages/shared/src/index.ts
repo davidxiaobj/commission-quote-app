@@ -30,8 +30,24 @@ export const CommissionQuoteResponseSchema = z.object({
 });
 export type CommissionQuoteResponse = z.infer<typeof CommissionQuoteResponseSchema>;
 
-export const ErrorCodeSchema = z.enum(["VALIDATION_ERROR", "VENDOR_ERROR", "VENDOR_TIMEOUT"]);
+// VENDOR_ERROR and VENDOR_TIMEOUT say "the vendor did not answer usefully, a
+// retry is reasonable". INTERNAL_ERROR says "we are broken" — a bad api-key, a
+// payload the vendor rejected as malformed, or an unhandled exception. The
+// split exists so the client knows whether retrying can possibly help; the
+// user-facing message stays generic either way (spec §2).
+export const ErrorCodeSchema = z.enum([
+  "VALIDATION_ERROR",
+  "VENDOR_ERROR",
+  "VENDOR_TIMEOUT",
+  "INTERNAL_ERROR",
+]);
 export type ErrorCode = z.infer<typeof ErrorCodeSchema>;
+
+// The same name as a value, so consumers reference the contract instead of
+// retyping its strings: `ErrorCode.VENDOR_ERROR` in expression position,
+// `Record<ErrorCode, T>` in type position. A type alias and a const occupy
+// separate declaration spaces, so one import serves both.
+export const ErrorCode = ErrorCodeSchema.enum;
 
 export const ErrorResponseSchema = z.object({
   error: z.object({
@@ -41,3 +57,5 @@ export const ErrorResponseSchema = z.object({
   }),
 });
 export type ErrorResponse = z.infer<typeof ErrorResponseSchema>;
+
+export type VendorErrorResponse = { message: string };

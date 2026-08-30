@@ -5,10 +5,11 @@ import {
 } from "@commission-quote-app/shared";
 
 export type VendorCallResult =
-  | { outcome: "success"; data: CommissionQuoteResponse }
-  | { outcome: "auth_error" }
-  | { outcome: "vendor_error" }
-  | { outcome: "timeout" };
+  | { status: "ok"; quote: CommissionQuoteResponse }
+  | { status: "vendor_rejected_credentials" }
+  | { status: "vendor_rejected_request" }
+  | { status: "vendor_unavailable" }
+  | { status: "vendor_timeout" };
 
 export interface VendorClientConfig {
   vendorUrl: string;
@@ -36,25 +37,21 @@ export async function requestCommissionQuote(
       signal: controller.signal,
     });
 
-    if (response.status === 401 || !response.ok) {
-      // Discard the unread body so undici releases the socket rather than
-      // holding it until GC — this path runs on ~15% of requests.
+    if (!response.ok) {
       await response.body?.cancel();
-      return response.status === 401
-        ? { outcome: "auth_error" }
-        : { outcome: "vendor_error" };
+      if (response.status === 401) return { status: "vendor_rejected_credentials" };
+      if (response.status < 500) return { status: "vendor_rejected_request" };
+      return { status: "vendor_unavailable" };
     }
 
-    // A 200 carrying a body that doesn't match the contract is a vendor
-    // problem, not a crash: parse throws, the catch below maps it.
     const json = await response.json();
     const parsed = CommissionQuoteResponseSchema.parse(json);
-    return { outcome: "success", data: parsed };
+    return { status: "ok", quote: parsed };
   } catch (err) {
     if (err instanceof Error && err.name === "AbortError") {
-      return { outcome: "timeout" };
+      return { status: "vendor_timeout" };
     }
-    return { outcome: "vendor_error" };
+    return { status: "vendor_unavailable" };
   } finally {
     clearTimeout(timer);
   }

@@ -8,6 +8,8 @@
     "start": "next start -p 4001",
     "lint": "eslint",
     "test": "vitest run",
+    "test:unit": "vitest run tests/unit",
+    "test:integration": "vitest run tests/integration",
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {

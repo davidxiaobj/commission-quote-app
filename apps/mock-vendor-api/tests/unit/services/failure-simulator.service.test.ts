@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { simulateVendorBehavior } from "../../src/services/failure-simulator.service";
+import { simulateVendorBehavior } from "../../../src/services/failure-simulator.service";
 
 describe("simulateVendorBehavior", () => {
   const config = { errorProbability: 0.15, delayProbability: 0.05, delayMs: 7000 };

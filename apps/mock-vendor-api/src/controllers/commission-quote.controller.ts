@@ -1,6 +1,9 @@
 import { randomUUID } from "node:crypto";
 import type { Request, RequestHandler, Response } from "express";
-import { CommissionQuoteRequestSchema } from "@commission-quote-app/shared";
+import {
+  CommissionQuoteRequestSchema,
+  type VendorErrorResponse,
+} from "@commission-quote-app/shared";
 import { calculateCommission } from "../services/quote-calculator.service";
 import {
   simulateVendorBehavior,
@@ -15,14 +18,16 @@ export function createCommissionQuoteController(config: ControllerConfig): Reque
   return async function handleCommissionQuote(req: Request, res: Response) {
     const parseResult = CommissionQuoteRequestSchema.safeParse(req.body);
     if (!parseResult.success) {
-      res.status(400).json({ message: "Invalid request payload" });
+      const body: VendorErrorResponse = { message: "Invalid request payload" };
+      res.status(400).json(body);
       return;
     }
 
     const outcome = simulateVendorBehavior(config.failureSimulator);
 
     if (outcome.kind === "error") {
-      res.status(500).json({ message: "Vendor temporarily unavailable" });
+      const body: VendorErrorResponse = { message: "Vendor temporarily unavailable" };
+      res.status(500).json(body);
       return;
     }
 

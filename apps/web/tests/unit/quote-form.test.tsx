@@ -27,10 +27,32 @@ describe("QuoteForm", () => {
     await user.click(await screen.findByRole("option", { name: "Low" }));
     await user.click(screen.getByRole("button", { name: /generate quote/i }));
 
-    expect(onSubmit).toHaveBeenCalledWith(
-      { loanAmount: 250000, loanTermInMonths: 360, riskBand: "LOW" },
-      expect.anything()
-    );
+    // Called with the parsed values alone: the form owns the submit event and
+    // no longer forwards it, because the handler now answers with field errors
+    // rather than reaching back into the DOM.
+    expect(onSubmit).toHaveBeenCalledWith({
+      loanAmount: 250000,
+      loanTermInMonths: 360,
+      riskBand: "LOW",
+    });
+  });
+
+  it("puts server-reported field errors on the matching input", async () => {
+    // The client-side schema normally catches these first; this is the path
+    // for when the server disagrees anyway. Without it the message would only
+    // reach a banner, leaving the user to work out which field it meant.
+    const onSubmit = vi.fn().mockResolvedValue({ loanAmount: "Exceeds the lending limit" });
+    const user = userEvent.setup();
+    render(<QuoteForm onSubmit={onSubmit} isSubmitting={false} />);
+
+    await user.type(screen.getByLabelText("Loan amount (AUD)"), "250000");
+    await user.type(screen.getByLabelText("Loan term (months)"), "360");
+    await user.click(screen.getByRole("combobox", { name: /risk band/i }));
+    await user.click(await screen.findByRole("option", { name: "Low" }));
+    await user.click(screen.getByRole("button", { name: /generate quote/i }));
+
+    expect(await screen.findByText("Exceeds the lending limit")).toBeInTheDocument();
+    expect(screen.getByLabelText("Loan amount (AUD)")).toHaveAttribute("aria-invalid", "true");
   });
 
   it("shows a human-readable error when no risk band is chosen", async () => {

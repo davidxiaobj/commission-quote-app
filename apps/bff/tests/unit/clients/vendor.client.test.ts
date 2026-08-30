@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { requestCommissionQuote } from "../../src/clients/vendor.client";
+import { requestCommissionQuote } from "../../../src/clients/vendor.client";
 
 const REQUEST = { loanAmount: 250000, loanTermInMonths: 360, riskBand: "LOW" as const };
 const BASE_CONFIG = {
@@ -33,7 +33,7 @@ describe("requestCommissionQuote", () => {
 
     const result = await requestCommissionQuote(REQUEST, { ...BASE_CONFIG, fetchImpl });
 
-    expect(result).toEqual({ outcome: "success", data: body });
+    expect(result).toEqual({ status: "ok", quote: body });
 
     // The core security property of the whole design: the BFF — and only the
     // BFF — presents the vendor credential.
@@ -45,25 +45,33 @@ describe("requestCommissionQuote", () => {
     );
   });
 
-  it("returns auth_error on 401", async () => {
+  it("returns vendor_rejected_credentials on 401", async () => {
     const fetchImpl = vi.fn().mockResolvedValue(jsonResponse(401, { message: "nope" }));
     const result = await requestCommissionQuote(REQUEST, { ...BASE_CONFIG, fetchImpl });
-    expect(result).toEqual({ outcome: "auth_error" });
+    expect(result).toEqual({ status: "vendor_rejected_credentials" });
   });
 
-  it("returns vendor_error on 500", async () => {
+  it("returns vendor_rejected_request on a 4xx that is not 401", async () => {
+    // The vendor understood us and rejected the payload: our bug, not theirs,
+    // and retrying the same body cannot fix it.
+    const fetchImpl = vi.fn().mockResolvedValue(jsonResponse(400, { message: "bad payload" }));
+    const result = await requestCommissionQuote(REQUEST, { ...BASE_CONFIG, fetchImpl });
+    expect(result).toEqual({ status: "vendor_rejected_request" });
+  });
+
+  it("returns vendor_unavailable on 500", async () => {
     const fetchImpl = vi.fn().mockResolvedValue(jsonResponse(500, { message: "boom" }));
     const result = await requestCommissionQuote(REQUEST, { ...BASE_CONFIG, fetchImpl });
-    expect(result).toEqual({ outcome: "vendor_error" });
+    expect(result).toEqual({ status: "vendor_unavailable" });
   });
 
-  it("returns vendor_error when fetch rejects with a network error", async () => {
+  it("returns vendor_unavailable when fetch rejects with a network error", async () => {
     const fetchImpl = vi.fn().mockRejectedValue(new Error("ECONNREFUSED"));
     const result = await requestCommissionQuote(REQUEST, { ...BASE_CONFIG, fetchImpl });
-    expect(result).toEqual({ outcome: "vendor_error" });
+    expect(result).toEqual({ status: "vendor_unavailable" });
   });
 
-  it("returns timeout when the vendor does not respond in time", async () => {
+  it("returns vendor_timeout when the vendor does not respond in time", async () => {
     const fetchImpl = vi.fn().mockImplementation(abortableNeverResolves);
 
     const result = await requestCommissionQuote(REQUEST, {
@@ -72,6 +80,6 @@ describe("requestCommissionQuote", () => {
       fetchImpl,
     });
 
-    expect(result).toEqual({ outcome: "timeout" });
+    expect(result).toEqual({ status: "vendor_timeout" });
   });
 });

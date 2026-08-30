@@ -27,51 +27,57 @@
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) * 1.4);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-canvas: var(--canvas);
 }
 
 :root {
-  --radius: 0.625rem;
+  --radius: 0.5rem;
+  /* Page ground sits a step below card white so surfaces read as raised
+     without needing heavy shadows — the Swiss-style way to show hierarchy. */
+  --canvas: oklch(0.981 0.003 247);
   --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --foreground: oklch(0.16 0.02 259);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --card-foreground: oklch(0.16 0.02 259);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --popover-foreground: oklch(0.16 0.02 259);
+  /* Trust navy, not black: institutional without going funereal. */
+  --primary: oklch(0.26 0.055 264);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.968 0.005 247);
+  --secondary-foreground: oklch(0.26 0.055 264);
+  --muted: oklch(0.968 0.005 247);
+  --muted-foreground: oklch(0.49 0.02 257);
+  --accent: oklch(0.968 0.005 247);
+  --accent-foreground: oklch(0.26 0.055 264);
+  --destructive: oklch(0.58 0.21 27);
+  --border: oklch(0.925 0.006 250);
+  --input: oklch(0.925 0.006 250);
+  --ring: oklch(0.26 0.055 264);
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  --canvas: oklch(0.16 0.015 259);
+  --background: oklch(0.19 0.018 259);
+  --foreground: oklch(0.97 0.003 250);
+  --card: oklch(0.22 0.02 259);
+  --card-foreground: oklch(0.97 0.003 250);
+  --popover: oklch(0.22 0.02 259);
+  --popover-foreground: oklch(0.97 0.003 250);
+  --primary: oklch(0.93 0.005 250);
+  --primary-foreground: oklch(0.20 0.02 259);
+  --secondary: oklch(0.27 0.02 259);
+  --secondary-foreground: oklch(0.97 0.003 250);
+  --muted: oklch(0.27 0.02 259);
+  /* Lifted from the upstream 0.708 so secondary text still clears 4.5:1
+     against the darker card — dark mode needs its own contrast check. */
+  --muted-foreground: oklch(0.75 0.015 253);
+  --accent: oklch(0.27 0.02 259);
+  --accent-foreground: oklch(0.97 0.003 250);
+  --destructive: oklch(0.70 0.17 22);
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 16%);
+  --ring: oklch(0.70 0.02 253);
 }
 
 @layer base {
@@ -80,6 +86,21 @@
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply bg-canvas text-foreground;
+    font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  }
+
+  /* Equal-width digits so figures don't shuffle sideways as values change.
+     Deliberately NOT a monospace family: mono also widens the comma and
+     decimal point, which makes "$75,000.00" read as "$75 , 000 . 00". */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Opaque identifiers are read character by character, so here the
+     monospace family genuinely helps. */
+  .identifier {
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
   }
 }
