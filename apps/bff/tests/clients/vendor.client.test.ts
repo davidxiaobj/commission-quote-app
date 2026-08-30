@@ -35,8 +35,8 @@ describe("requestCommissionQuote", () => {
 
     expect(result).toEqual({ outcome: "success", data: body });
 
-    // The core security property of the whole design (spec D1): the BFF —
-    // and only the BFF — presents the vendor credential.
+    // The core security property of the whole design: the BFF — and only the
+    // BFF — presents the vendor credential.
     expect(fetchImpl).toHaveBeenCalledWith(
       BASE_CONFIG.vendorUrl,
       expect.objectContaining({
