@@ -4,7 +4,7 @@ import { z } from "zod";
 // library, same failure mode. z.coerce.number() turns PORT="abc" into a
 // startup failure instead of the silent NaN that Number() would produce.
 const EnvSchema = z.object({
-  PORT: z.coerce.number().int().positive().default(5000),
+  PORT: z.coerce.number().int().positive().default(4003),
   VENDOR_API_KEY: z
     .string({ error: "VENDOR_API_KEY is required" })
     .min(1, { error: "VENDOR_API_KEY must not be empty" }),

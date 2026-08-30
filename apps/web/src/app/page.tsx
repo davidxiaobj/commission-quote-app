@@ -7,7 +7,7 @@ import { QuoteResult } from "@/components/quote-result";
 import { ErrorBanner } from "@/components/error-banner";
 import { requestQuote } from "@/lib/api-client";
 
-const BFF_URL = process.env.NEXT_PUBLIC_BFF_URL ?? "http://localhost:4000";
+const BFF_URL = process.env.NEXT_PUBLIC_BFF_URL ?? "http://localhost:4002";
 
 type PageState =
   | { status: "idle" }
