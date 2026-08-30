@@ -92,9 +92,18 @@ export function QuoteForm({ onSubmit, isSubmitting }: QuoteFormProps) {
           name="riskBand"
           control={control}
           render={({ field }) => (
-            <Select disabled={isSubmitting} value={field.value} onValueChange={field.onChange}>
+            // `?? ""` keeps the Select controlled from first render; without
+            // it the value starts undefined and React warns about the
+            // uncontrolled-to-controlled switch on first selection.
+            <Select
+              disabled={isSubmitting}
+              value={field.value ?? ""}
+              onValueChange={field.onChange}
+            >
               <SelectTrigger
                 id="riskBand"
+                // Default is w-fit; match the full-width inputs above it.
+                className="w-full"
                 aria-invalid={Boolean(errors.riskBand)}
                 aria-describedby={errors.riskBand ? "riskBand-error" : undefined}
               >
