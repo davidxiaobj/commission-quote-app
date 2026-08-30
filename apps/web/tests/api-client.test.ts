@@ -22,6 +22,15 @@ describe("requestQuote", () => {
     expect(result).toEqual({ outcome: "success", data: quote });
   });
 
+  it("returns server_error when a 200 body does not match the contract", async () => {
+    // Otherwise the malformed values reach QuoteResult and render as "NaN%".
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse(200, { nope: true })));
+
+    const result = await requestQuote(PAYLOAD, BFF_URL);
+
+    expect(result.outcome).toBe("server_error");
+  });
+
   it("returns validation_error when the BFF reports VALIDATION_ERROR", async () => {
     const errorBody = {
       error: {

@@ -48,6 +48,22 @@ describe("POST /api/commission-quotes", () => {
     expect(res.body.error.code).toBe("VENDOR_ERROR");
   });
 
+  it("returns the documented error shape for a malformed JSON body", async () => {
+    const requestVendorQuote = vi.fn();
+    const res = await request(buildApp(requestVendorQuote))
+      .post("/api/commission-quotes")
+      .set("Content-Type", "application/json")
+      .send("{bad");
+
+    // Without an error handler Express answers with an HTML stack trace that
+    // leaks absolute filesystem paths, and the client can't parse it.
+    expect(res.status).toBe(400);
+    expect(res.type).toBe("application/json");
+    expect(res.body.error.code).toBe("VALIDATION_ERROR");
+    expect(JSON.stringify(res.body)).not.toContain("SyntaxError");
+    expect(requestVendorQuote).not.toHaveBeenCalled();
+  });
+
   it("returns 504 VENDOR_TIMEOUT when the vendor times out", async () => {
     const requestVendorQuote = vi.fn().mockResolvedValue({ outcome: "timeout" });
     const res = await request(buildApp(requestVendorQuote))

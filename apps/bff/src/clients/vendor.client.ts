@@ -36,11 +36,13 @@ export async function requestCommissionQuote(
       signal: controller.signal,
     });
 
-    if (response.status === 401) {
-      return { outcome: "auth_error" };
-    }
-    if (!response.ok) {
-      return { outcome: "vendor_error" };
+    if (response.status === 401 || !response.ok) {
+      // Discard the unread body so undici releases the socket rather than
+      // holding it until GC — this path runs on ~15% of requests.
+      await response.body?.cancel();
+      return response.status === 401
+        ? { outcome: "auth_error" }
+        : { outcome: "vendor_error" };
     }
 
     // A 200 carrying a body that doesn't match the contract is a vendor

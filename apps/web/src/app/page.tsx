@@ -13,6 +13,7 @@ type PageState =
   | { status: "idle" }
   | { status: "loading" }
   | { status: "success"; quote: CommissionQuoteResponse }
+  | { status: "invalid"; message: string }
   | { status: "error"; message: string };
 
 export default function Page() {
@@ -28,6 +29,15 @@ export default function Page() {
 
     if (result.outcome === "success") {
       setState({ status: "success", quote: result.data });
+      return;
+    }
+
+    // A server-side validation failure means the payload itself is wrong, so
+    // retrying it unchanged would fail identically — surface it without a
+    // retry affordance. In practice the client-side schema catches these
+    // first; this is the guard for when the two ever disagree.
+    if (result.outcome === "validation_error") {
+      setState({ status: "invalid", message: result.message });
       return;
     }
 
@@ -47,6 +57,7 @@ export default function Page() {
       <QuoteForm onSubmit={submit} isSubmitting={state.status === "loading"} />
 
       {state.status === "success" && <QuoteResult quote={state.quote} />}
+      {state.status === "invalid" && <ErrorBanner message={state.message} />}
       {state.status === "error" && <ErrorBanner message={state.message} onRetry={retry} />}
     </main>
   );

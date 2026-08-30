@@ -39,6 +39,18 @@ describe("POST /commission-quotes", () => {
     expect(res.status).toBe(400);
   });
 
+  it("returns JSON, not an HTML stack trace, for a malformed body", async () => {
+    const res = await request(buildApp())
+      .post("/commission-quotes")
+      .set("api-key", API_KEY)
+      .set("Content-Type", "application/json")
+      .send("{bad");
+
+    expect(res.status).toBe(400);
+    expect(res.type).toBe("application/json");
+    expect(JSON.stringify(res.body)).not.toContain("SyntaxError");
+  });
+
   it("returns 200 with a quote on success", async () => {
     const res = await request(buildApp({ random: () => 0.99 }))
       .post("/commission-quotes")

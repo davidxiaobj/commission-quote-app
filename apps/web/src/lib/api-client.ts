@@ -1,4 +1,8 @@
-import type { CommissionQuoteRequest, CommissionQuoteResponse } from "@commission-quote-app/shared";
+import {
+  CommissionQuoteResponseSchema,
+  type CommissionQuoteRequest,
+  type CommissionQuoteResponse,
+} from "@commission-quote-app/shared";
 
 export type QuoteApiResult =
   | { outcome: "success"; data: CommissionQuoteResponse }
@@ -24,7 +28,13 @@ export async function requestQuote(
     const json = await response.json();
 
     if (response.ok) {
-      return { outcome: "success", data: json };
+      // Validate rather than trust: an unparsed body whose shape drifted would
+      // reach QuoteResult and render as "NaN%" instead of an error.
+      const parsed = CommissionQuoteResponseSchema.safeParse(json);
+      if (!parsed.success) {
+        return { outcome: "server_error", message: "The server returned an unexpected response." };
+      }
+      return { outcome: "success", data: parsed.data };
     }
 
     if (json?.error?.code === "VALIDATION_ERROR") {

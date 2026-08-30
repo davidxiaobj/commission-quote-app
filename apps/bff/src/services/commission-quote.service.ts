@@ -32,7 +32,12 @@ export async function generateCommissionQuote(
   if (!parseResult.success) {
     const fields: Record<string, string> = {};
     for (const issue of parseResult.error.issues) {
-      fields[issue.path.join(".")] = issue.message;
+      // A top-level issue (e.g. the body isn't an object at all) has an empty
+      // path; keying it "" would ship an unusable field name to the client.
+      const field = issue.path.join(".");
+      if (field) {
+        fields[field] = issue.message;
+      }
     }
     return { status: "invalid_request", fields };
   }

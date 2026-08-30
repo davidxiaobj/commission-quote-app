@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import { createCommissionQuoteController } from "./controllers/commission-quote.controller";
+import { errorHandler } from "./middleware/error-handler.middleware";
 import type { requestCommissionQuote, VendorClientConfig } from "./clients/vendor.client";
 
 export interface CreateAppConfig {
@@ -23,6 +24,10 @@ export function createApp(config: CreateAppConfig) {
       requestVendorQuote: config.requestVendorQuote,
     })
   );
+
+  // Registered last: Express only routes to an error handler after everything
+  // before it has had its chance.
+  app.use(errorHandler);
 
   return app;
 }
