@@ -1,0 +1,15 @@
+{
+  "name": "@commission-quote-app/eslint-config",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./index.mjs"
+  },
+  "dependencies": {
+    "typescript-eslint": "^8.68.0"
+  },
+  "peerDependencies": {
+    "eslint": "^9"
+  }
+}

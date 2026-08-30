@@ -62,6 +62,21 @@ describe("Page", () => {
     expect(screen.queryByRole("button", { name: /retry/i })).not.toBeInTheDocument();
   });
 
+  it("shows a banner with no retry when a validation error names no form field", async () => {
+    vi.spyOn(apiClient, "requestQuote").mockResolvedValue({
+      outcome: "validation_error",
+      message: "Invalid request payload",
+      fields: { somethingTheFormHasNoInputFor: "unusable here" },
+    });
+    const user = userEvent.setup();
+
+    render(<Page />);
+    await fillAndSubmit(user);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Invalid request payload");
+    expect(screen.queryByRole("button", { name: /retry/i })).not.toBeInTheDocument();
+  });
+
   it("routes server-side field errors onto the form input", async () => {
     vi.spyOn(apiClient, "requestQuote").mockResolvedValue({
       outcome: "validation_error",

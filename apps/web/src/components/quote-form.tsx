@@ -64,7 +64,10 @@ export function QuoteForm({ onSubmit, isSubmitting }: QuoteFormProps) {
 
   return (
     <form
-      onSubmit={submit}
+      // `void`, not a bare `submit`: react-hook-form's handleSubmit returns a
+      // promise it settles itself, and an onSubmit attribute has nowhere to
+      // put one. Same idiom as page.tsx's retry — the discard is deliberate.
+      onSubmit={(event) => void submit(event)}
       className="space-y-5"
       noValidate
       aria-busy={isSubmitting}

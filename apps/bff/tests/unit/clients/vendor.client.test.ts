@@ -45,6 +45,14 @@ describe("requestCommissionQuote", () => {
     );
   });
 
+  it("returns vendor_unavailable when a 200 body does not match the contract", async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(jsonResponse(200, { quoteId: "abc" }));
+
+    const result = await requestCommissionQuote(REQUEST, { ...BASE_CONFIG, fetchImpl });
+
+    expect(result).toEqual({ status: "vendor_unavailable" });
+  });
+
   it("returns vendor_rejected_credentials on 401", async () => {
     const fetchImpl = vi.fn().mockResolvedValue(jsonResponse(401, { message: "nope" }));
     const result = await requestCommissionQuote(REQUEST, { ...BASE_CONFIG, fetchImpl });
